@@ -2,8 +2,8 @@ import tempfile
 from typing import Any, Callable, Iterator, Optional, Sequence, Tuple
 
 from .enums import (
-	CardClass, CardSet, CardType, Faction, GameTag,
-	MultiClassGroup, Race, Rarity, Role, SpellSchool
+	CardClass, CardSet, CardTextBuilderType, CardType, Faction,
+	GameTag, MultiClassGroup, Race, Rarity, Role, SpellSchool
 )
 from .utils import ElementTree
 from .xmlutils import download_to_tempfile_retry
@@ -78,6 +78,11 @@ class CardXML:
 		id = xml.attrib["CardID"]
 		self = cls(id)
 		self.dbf_id = int(xml.attrib.get("ID", 0))
+		card_text_builder_type = int(xml.attrib.get("CardTextBuilderType", 0))
+		try:
+			self.card_text_builder_type = CardTextBuilderType(card_text_builder_type)
+		except ValueError:
+			self.card_text_builder_type = card_text_builder_type
 
 		for e in xml.findall("./Tag"):
 			tag, type, value = _unpack_tag_xml(e)
@@ -107,6 +112,7 @@ class CardXML:
 		self.card_id = self.id = id
 		self.dbf_id = 0
 		self.version = 2
+		self.card_text_builder_type = CardTextBuilderType.DEFAULT
 		self.tags = {}
 		self.hero_power = None
 		self.referenced_tags = {}
@@ -139,6 +145,8 @@ class CardXML:
 		ret = ElementTree.Element("Entity", CardID=self.id, ID=str(self.dbf_id))
 		if self.version:
 			ret.attrib["version"] = str(self.version)
+		if self.card_text_builder_type:
+			ret.attrib["CardTextBuilderType"] = str(int(self.card_text_builder_type))
 
 		for tag in LOCALIZED_TAGS:
 			if tags is not None and tag not in tags:

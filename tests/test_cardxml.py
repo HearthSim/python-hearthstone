@@ -1,5 +1,5 @@
 from hearthstone import cardxml
-from hearthstone.enums import GameTag, Race
+from hearthstone.enums import CardTextBuilderType, GameTag, Race
 
 
 def test_cardxml_load():
@@ -27,3 +27,20 @@ def test_races():
 		Race.UNDEAD,
 		Race.DRAGON,
 	]
+
+
+def test_card_text_builder_type_roundtrip():
+	card = cardxml.CardXML("BG37_HERO_301p")
+	card.card_text_builder_type = CardTextBuilderType.MULTIPLE_ALT_TEXT_SCRIPT_DATA_NUMS
+
+	xml = card.to_xml()
+	assert xml.attrib["CardTextBuilderType"] == "28"
+	assert cardxml.CardXML.from_xml(xml).card_text_builder_type == (
+		CardTextBuilderType.MULTIPLE_ALT_TEXT_SCRIPT_DATA_NUMS
+	)
+
+	card.card_text_builder_type = CardTextBuilderType.DEFAULT
+
+	xml = card.to_xml()
+	assert "CardTextBuilderType" not in xml.attrib
+	assert cardxml.CardXML.from_xml(xml).card_text_builder_type == CardTextBuilderType.DEFAULT
